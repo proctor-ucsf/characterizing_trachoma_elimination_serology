@@ -109,16 +109,18 @@ ggsave(file = here("output/","Fig1.png"), plot_ageseroprev, device = "png",
 # Create a bespoke version for R01 renewal
 #-----------------------------------------
 plot_ageseroprev_r01 <- ggplot(data = ageserop_1to9 %>% filter(trachoma_cat_plot!="Unclassified"), aes(x = age_years, y = serop, group = eu_name, color = trachoma_cat_plot)) +
-  geom_rect(data=d_shade_box, inherit.aes = FALSE, aes(xmin = minX, xmax = maxX, ymin = 0, ymax = 1), alpha=0.05) +
-  geom_line(alpha=0.6) +
+  # geom_rect(data=d_shade_box, inherit.aes = FALSE, aes(xmin = minX, xmax = maxX, ymin = 0, ymax = 1), alpha=0.05) +
+  geom_line(alpha=1) +
   scale_x_continuous(breaks = seq(1,9,by=1), labels=seq(1,9,by=1)) +
   scale_y_continuous(breaks = seq(0,0.9,by=0.1), labels=seq(0,90,by=10)) +
   coord_cartesian(ylim = c(0,0.8)) +
-  scale_color_manual(values = pcols, guide=guide_legend(title="")) +
+  scale_color_manual(values = pcols, guide=guide_legend(title="", nrow=1)) +
   labs(x="Age in years", y = "Pgp3 IgG seroprevalence (%)") +
   theme_classic() +
   theme(
     legend.position = "top",
+    legend.margin = margin(b = -5),   # <-- nudge legend downward
+    legend.box.margin = margin(b = -5),
     panel.grid.minor.x = element_blank(), 
     strip.text = element_text(size=12)) 
 
