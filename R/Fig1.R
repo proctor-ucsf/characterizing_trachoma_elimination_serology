@@ -17,7 +17,7 @@ source(here("R/0-functions.R"))
 #-----------------------------------------
 # read the individual level dataset
 #-----------------------------------------
-ind_df <- read_rds("trachoma_serology_public_data_indiv_devel.rds")) 
+ind_df <- read_rds(here("data","trachoma_serology_public_data_indiv_v4.rds")) 
 
 #-----------------------------------------
 # rename id variables to remove "public" for programming ease
@@ -46,7 +46,7 @@ ageserop_1to9 <- foreach(eui = eus, .combine = rbind) %do% {
   gamfit <- mgcv::gam(pgp3_pos ~ s(age_years,bs="cr",k=3), data=di,family=binomial(link="logit"))
   # get predicted values
   dpred <- di %>%
-    select(study_id,country,district,eu,eu_desc,eu_name,trachoma_cat, location_name,age_years) %>%
+    select(study_id,country,district,eu,eu_desc,eu_name,trachoma_cat,age_years) %>%
     distinct()
   dpred$logodds <- predict(gamfit, newdata = dpred, type = "link", se.fit = FALSE)
   
@@ -66,14 +66,14 @@ ageserop_1to9 <- ageserop_1to9 %>%
 #-----------------------------------------
 ageserop_1to9 <- ageserop_1to9 %>%
   mutate(trachoma_cat_plot = factor(trachoma_cat, levels = levels(ind_df3$trachoma_cat), 
-                                    labels = c("Action needed","Action not\nneeded","Unclassified"))
+                                    labels = c("Action needed","Action not needed","Unclassified"))
          )
 
 
 #-----------------------------------------
 # plot age-seroprevalence, faceted by trachoma category
 #-----------------------------------------
-tcats <- c("Action needed","Action not\nneeded","Unclassified")
+tcats <- c("Action needed","Action not needed","Unclassified")
 pcols <- c("#A42820", "cadetblue",  "black") 
 d_shade_box <- data.frame(minX = rep(1,3), 
                           maxX = rep(5,3),
@@ -103,6 +103,30 @@ ageserop_1to9 %>% group_by(trachoma_cat_plot) %>% summarize(count = n_distinct(e
 
 ggsave(file = here("output/","Fig1.png"), plot_ageseroprev, device = "png",
        width=180, height = 100, units = "mm")
+
+
+#-----------------------------------------
+# Create a bespoke version for R01 renewal
+#-----------------------------------------
+plot_ageseroprev_r01 <- ggplot(data = ageserop_1to9 %>% filter(trachoma_cat_plot!="Unclassified"), aes(x = age_years, y = serop, group = eu_name, color = trachoma_cat_plot)) +
+  geom_rect(data=d_shade_box, inherit.aes = FALSE, aes(xmin = minX, xmax = maxX, ymin = 0, ymax = 1), alpha=0.05) +
+  geom_line(alpha=0.6) +
+  scale_x_continuous(breaks = seq(1,9,by=1), labels=seq(1,9,by=1)) +
+  scale_y_continuous(breaks = seq(0,0.9,by=0.1), labels=seq(0,90,by=10)) +
+  coord_cartesian(ylim = c(0,0.8)) +
+  scale_color_manual(values = pcols, guide=guide_legend(title="")) +
+  labs(x="Age in years", y = "Pgp3 IgG seroprevalence (%)") +
+  theme_classic() +
+  theme(
+    legend.position = "top",
+    panel.grid.minor.x = element_blank(), 
+    strip.text = element_text(size=12)) 
+
+
+plot_ageseroprev_r01
+ggsave(file = here("output/","Fig1_R01version.png"), plot_ageseroprev_r01, device = "png",
+       width=90, height = 90, units = "mm")
+
 
 
 #-----------------------------------------
