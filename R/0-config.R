@@ -6,7 +6,7 @@
 #----------------------------
 # core packages
 #----------------------------
-library(here); library(tidyverse)
+library(here); library(tidyverse); library(osfr)
 
 #----------------------------
 # display packages
