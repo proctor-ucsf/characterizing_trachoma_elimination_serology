@@ -21,7 +21,7 @@ rstan_options(auto_write = TRUE, threads_per_chain = 1)
 
 # Read data:
 here::here()
-ind_df <- readRDS(here::here("../../Data/public-devel/", "trachoma_serology_public_data_indiv_devel.rds"))
+ind_df <- readRDS(here::here("data","trachoma_serology_public_data_indiv_v4.rds"))
 eus <- unique(ind_df$eu_name)
 
 ind_df2 <- ind_df %>% filter(age_years <= 5) %>% # n = 45073/70681
@@ -76,7 +76,10 @@ scr_1to5 <- foreach(i = eus, .combine = rbind) %do% {
 write.csv(scr_data, file = here::here("output/", "bayes_SCR_estimates_summary_1to5yo.csv"), row.names = FALSE)
           
 big_scr_df <- dplyr::bind_cols(post_scr_df)
-big_scr_df_long <- melt(big_scr_df, variable.name = "eu", value.name = "scr")
+# big_scr_df_long <- melt(big_scr_df, variable.name = "eu", value.name = "scr")
+# use pivot_longer because melt() is giving an error
+big_scr_df_long <- pivot_longer(big_scr_df, cols = everything(), names_to = "eu", values_to = "scr") %>%
+  arrange(eu,scr)
 write.csv(big_scr_df_long, file = here::here("output/", "posterior_samples_scr-1to5yo.csv"), row.names = FALSE)
 saveRDS(big_scr_df_long, file = here::here("output/", "posterior_samples_scr-1to5yo.rds"))
 
